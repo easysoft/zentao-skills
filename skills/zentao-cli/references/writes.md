@@ -38,3 +38,11 @@ zentao relation unlink 8 --yes
 ids 只用于帮助声明支持批量的对象动作；与单个目标互斥，先完整校验和去重。创建多条记录显式逐条 create。relation unlink 使用 relation list 返回的关系记录 ID，不能用对象 ID 或 relationKey 替代。
 
 批量逐项保留数据与错误；batch-fail-fast 不回滚已经成功的部分。写入超时或结果不明确时先按返回 ID、标题或列表核实，不盲目重复创建。
+
+## 创建产品时选择流程
+
+在目标站点执行 `zentao workflowgroup product-options --format=json`，或调用默认 MCP 工具 `zentao_workflowgroup` 并传入 `{"action":"productOptions"}`。返回的 `id` 和 `name` 对应已启用且非专属的产品流程。
+
+按用户指定的流程名称匹配。未指定且只有一项时直接采用。名称无法唯一匹配，或未指定且有多项时，列出候选名称和 ID 让用户选择。CLI 创建时传 `--workflow-group <id>`，MCP 调用 `zentao_product` 的 `create` 时将选中项的整数 `id` 放入 `params.workflowGroup`。
+
+站点要求流程且查询成功但列表为空时，先核实本站是否已配置可用的产品流程。找不到查询动作时，用 `zentao version --format=json` 核对 SDK 版本，并以 `zentao help product create --format=json` 或 MCP 的 `zentao_action_help` 返回的创建参数为准。若能传 `workflowGroup`，可用本站已核实的产品流程 ID。若站点要求该字段而工具未提供，改用支持它的 CLI 或 MCP。
